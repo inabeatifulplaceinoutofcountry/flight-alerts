@@ -1,10 +1,10 @@
 {
- "feed_bad_streak": 20,
+ "feed_bad_streak": 6,
  "last_feed_warn": 1795938998.64877,
  "last_green": 1795903386.825694,
- "last_run": "2026-11-29T07:54:28.376042+00:00",
- "last_scan": 1795938868.376042,
- "last_yellow": 1795935925.774743,
+ "last_run": "2026-11-29T08:18:56.681905+00:00",
+ "last_scan": 1795940336.681905,
+ "last_yellow": 1795940336.681905,
  "prev": {
   "0100a4": [
    23.798202,
@@ -37697,96 +37697,7 @@
    1795705401.11157
   ]
  },
- "queue": [
-  {
-   "fr24": "https://www.flightradar24.com/44.58,26.39/11",
-   "hex": null,
-   "icon": "\ud83c\udf0d",
-   "kind": "ROUTE",
-   "photo": false,
-   "text": "<b>UPS20</b> CGN-DEL (B748)\n    foreign-to-foreign: CGN (DE) \u2192 DEL (IN)"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/44.53,26.82/11",
-   "hex": null,
-   "icon": "\ud83c\udf0d",
-   "kind": "ROUTE",
-   "photo": false,
-   "text": "<b>BOX580</b> LEJ-ICN-HKG (B77L)\n    foreign-to-foreign: ICN (KR) \u2192 HKG (HK)"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/25.74,51.10/11",
-   "hex": "a98ace",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>UNIDENT</b> (?, ?) - holding / circling\n    1.8 nm of an expected 16 (11%) at 14,000 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.35,55.27/11",
-   "hex": "896c14",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>PC21</b> - KLF31 (938) over Persian Gulf. Seen 8x in 119,105 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.34,55.30/11",
-   "hex": "896c11",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>PC21</b> - KLF21 (935) over Persian Gulf. Seen 9x in 119,107 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.32,55.36/11",
-   "hex": "896c1f",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>PC21</b> - KLF11 (949) over Persian Gulf. Seen 10x in 119,110 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/26.28,50.62/11",
-   "hex": "8940b7",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>RJ70</b> - BAH7 (A9C-BRF) over Saudi Arabia. Seen 6x in 119,177 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/25.71,51.12/11",
-   "hex": "a98ace",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>UNIDENT</b> (?, ?) - holding / circling\n    2.1 nm of an expected 20 (11%) at 13,975 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.75,55.49/11",
-   "hex": "896c3c",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>ZABEEL03</b> (A332, 1302) - holding / circling\n    8.0 nm of an expected 83 (10%) at 23,000 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/26.36,50.59/11",
-   "hex": "8940b7",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>BAH7</b> (RJ70, A9C-BRF) - low-level orbit\n    2.5 nm of an expected 39 (6%) at 2,350 ft over Saudi Arabia"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/32.20,36.00/11",
-   "hex": "7436ac",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>AT8T</b> - RAAD28 (2551) over Levant & E Med. Seen 3x in 121,070 observations"
-  }
- ],
+ "queue": [],
  "routes": {
   "AEE142": null,
   "AEE151": null,
@@ -45468,7 +45379,7 @@
   "ZSJOY": null,
   "ZSSAP": null
  },
- "run": 1308,
+ "run": 1309,
  "seen": {
   "div:THY7DC": 1795937218.403281,
   "div:TKJ9AZ": 1795937218.403281,
@@ -45504,7 +45415,7 @@
  "stats": {
   "diversions": 2,
   "emergencies": 1,
-  "finds": 84
+  "finds": 95
  },
  "type_counts": {
   "A109": 12,
