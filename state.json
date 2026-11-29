@@ -1,10 +1,10 @@
 {
- "feed_bad_streak": 14,
+ "feed_bad_streak": 9,
  "last_feed_warn": 1795983770.31579,
  "last_green": 1795903386.825694,
- "last_run": "2026-11-29T20:20:34.634671+00:00",
- "last_scan": 1795983473.476872,
- "last_yellow": 1795980640.159181,
+ "last_run": "2026-11-29T20:36:06.352812+00:00",
+ "last_scan": 1795984566.352812,
+ "last_yellow": 1795984566.352812,
  "prev": {
   "009427": [
    -27.63382,
@@ -34097,200 +34097,7 @@
    1795705401.11157
   ]
  },
- "queue": [
-  {
-   "fr24": "https://www.flightradar24.com/-25.65,27.44/11",
-   "hex": "00a08e",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>C210</b> - ZSSTA (ZS-MHX) over S Africa. Seen 14x in 129,146 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/40.43,29.94/11",
-   "hex": "4bb04d",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>THY3FQ</b> (A320, TC-LBM) - low-level orbit\n    2.1 nm of an expected 12 (18%) at 1,325 ft over Marmara & Istanbul"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/34.15,35.33/11",
-   "hex": "5001d4",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>MEA437</b> (A21N, T7-ME2) - low-level orbit\n    12.0 nm of an expected 48 (25%) at 4,000 ft over Levant & E Med"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/37.91,24.04/11",
-   "hex": "46bc4c",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>AEE293</b> (AT76, SX-OBL) - low-level orbit\n    7.2 nm of an expected 29 (25%) at 4,200 ft over Aegean & Izmir"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/34.02,35.10/11",
-   "hex": "748027",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>MEA307</b> (A320, OD-MRN) - low-level orbit\n    3.9 nm of an expected 25 (15%) at 6,000 ft over Levant & E Med"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/36.77,30.78/11",
-   "hex": "4bcdf2",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>SXS1LA</b> (B738, TC-SOR) - low-level orbit\n    6.5 nm of an expected 19 (34%) at 2,400 ft over Aegean & Izmir"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/34.01,35.21/11",
-   "hex": "5004e2",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>MEA327</b> (A320, T7-FBA) - low-level orbit\n    1.7 nm of an expected 20 (8%) at 4,975 ft over Levant & E Med"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/43.12,-78.37/11",
-   "hex": "a07cc7",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>B190</b> - SUB8901 (N130SF) over US Northeast. Seen 8x in 131,099 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/41.45,-77.55/11",
-   "hex": "acdfab",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>B712</b> - DAL2573 (N929AT) over US Northeast. Seen 23x in 131,172 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/39.72,-75.15/11",
-   "hex": "a82293",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>C25C</b> - CRE623 (N623NE) over US Northeast. Seen 27x in 131,509 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/40.54,-74.74/11",
-   "hex": "c071a7",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>FA6X</b> - NOJ60 (C-GRBA) over US Northeast. Seen 11x in 131,588 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/40.16,-74.51/11",
-   "hex": "a0bdd0",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>A119</b> - N147MM (UP-AW909) over US Northeast. Seen 6x in 131,633 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/39.81,-74.05/11",
-   "hex": "a4fc97",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>HDJT</b> - XGN420 (N420KY) over US Northeast. Seen 9x in 131,750 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/40.43,-73.30/11",
-   "hex": "a1fba1",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>FA50</b> - O227GJ (N227GJ) over US Northeast. Seen 27x in 131,902 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/35.52,-119.79/11",
-   "hex": "a4c0d8",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>AT45</b> - XE1193 (N405SV) over US West. Seen 27x in 132,323 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/35.70,-119.66/11",
-   "hex": "a49680",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>J328</b> - WSN95 (N395MS) over US West. Seen 2x in 132,329 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/38.02,-119.45/11",
-   "hex": "a2e10c",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>G280</b> - EJM285 (N285FA) over US West. Seen 21x in 132,339 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/34.22,-118.48/11",
-   "hex": "ac9c89",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>E50P</b> - MVJ91 (N911YA) over US West. Seen 24x in 132,429 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/33.27,-117.32/11",
-   "hex": "aa1ba6",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>CRES</b> - GOJUMP1 (N750SN) over US West. Seen 4x in 132,614 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/33.77,-117.22/11",
-   "hex": "a86c12",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>DHC6</b> - PERRIS2 (N64150) over US West. Seen 7x in 132,628 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/33.75,-116.27/11",
-   "hex": "a60fb6",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>BE30</b> - WCC49 (N49WC) over US West. Seen 11x in 132,746 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/35.74,-115.39/11",
-   "hex": "aa1aa8",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>P750</b> - GOJUMP1 (N750GJ) over US West. Seen 12x in 132,792 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/35.98,-115.14/11",
-   "hex": "a18b1d",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>PRM1</b> - PGR1199 (N199RM) over US West. Seen 18x in 132,842 observations"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/41.13,28.76/11",
-   "hex": "4ba994",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>THY90H</b> (A319, TC-JLT) - low-level orbit\n    5.9 nm of an expected 18 (34%) at 2,650 ft over Marmara & Istanbul"
-  }
- ],
+ "queue": [],
  "routes": {
   "ABY259": null,
   "AEE3LG": null,
@@ -41881,7 +41688,7 @@
   "ZSJOY": null,
   "ZSSAP": null
  },
- "run": 1389,
+ "run": 1390,
  "seen": {
   "div:PGT95XP": 1795983163.723844,
   "rare:00a08e": 1795980944.189151,
@@ -41942,7 +41749,7 @@
  "stats": {
   "diversions": 3,
   "emergencies": 2,
-  "finds": 125
+  "finds": 149
  },
  "type_counts": {
   "A109": 15,
