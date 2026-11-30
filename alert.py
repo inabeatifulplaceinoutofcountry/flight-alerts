@@ -422,10 +422,10 @@ def main():
                  f"the data source is unreliable right now.",
                  title="Feed Degraded")
             st["last_feed_warn"] = ts
-        save_state(st)
-        return 0
-    bad_streak = 0
-    st["feed_bad_streak"] = 0
+        st["last_scan"] = ts
+    else:
+        bad_streak = 0
+        st["feed_bad_streak"] = 0
 
     # 2. RED TIER - emergencies, sent instantly -----------------------------
     for code, meaning in SQUAWKS.items():
