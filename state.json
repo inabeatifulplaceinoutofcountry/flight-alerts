@@ -1,10 +1,10 @@
 {
- "feed_bad_streak": 120,
+ "feed_bad_streak": 2,
  "last_feed_warn": 1796021605.535179,
  "last_green": 1795991297.340279,
- "last_run": "2026-11-30T05:06:34.923480+00:00",
- "last_scan": 1796015194.92348,
- "last_yellow": 1796013232.097795,
+ "last_run": "2026-11-30T07:16:46.273229+00:00",
+ "last_scan": 1796023006.273229,
+ "last_yellow": 1796023006.273229,
  "prev": {
   "0086f6": [
    -26.333405,
@@ -26777,128 +26777,7 @@
    1795705401.11157
   ]
  },
- "queue": [
-  {
-   "fr24": "https://www.flightradar24.com/31.85,35.11/11",
-   "hex": "73806e",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>ELY2371</b> (B738, 4X-EKJ) - holding / circling\n    11.6 nm of an expected 37 (31%) at 25,675 ft over Levant & E Med"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/25.59,51.12/11",
-   "hex": "06a26d",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>NBS12</b> (PC21, QA361) - low-level orbit\n    8.2 nm of an expected 44 (19%) at 3,750 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/25.58,51.12/11",
-   "hex": "06a26c",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>NBS11</b> (PC21, QA360) - low-level orbit\n    9.2 nm of an expected 48 (19%) at 4,375 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/25.69,51.12/11",
-   "hex": "a98ac9",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>UNIDENT</b> (C82S, N7139D) - holding / circling\n    2.3 nm of an expected 15 (16%) at 14,000 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/23.92,54.97/11",
-   "hex": "896c1e",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRS41</b> (PC21, 948) - holding / circling\n    1.7 nm of an expected 46 (4%) at 12,925 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/23.93,54.97/11",
-   "hex": "896c13",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRSD1</b> (PC21, 937) - holding / circling\n    1.9 nm of an expected 48 (4%) at 12,850 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/23.68,55.14/11",
-   "hex": "896c1a",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRSB1</b> (PC21, 944) - holding / circling\n    3.1 nm of an expected 42 (7%) at 12,125 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/23.68,55.15/11",
-   "hex": "896c28",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRS21</b> (PC21, 958) - holding / circling\n    3.5 nm of an expected 43 (8%) at 12,375 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/23.65,55.26/11",
-   "hex": "896c1d",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRSC1</b> (PC21, 947) - holding / circling\n    5.1 nm of an expected 50 (10%) at 14,350 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/23.64,55.28/11",
-   "hex": "896c14",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRS31</b> (PC21, 938) - holding / circling\n    4.8 nm of an expected 52 (9%) at 14,575 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.54,55.59/11",
-   "hex": "896c10",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRSF1</b> (PC21, 934) - holding / circling\n    1.3 nm of an expected 34 (4%) at 13,900 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.54,55.59/11",
-   "hex": "896c15",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRS61</b> (PC21, 939) - holding / circling\n    1.4 nm of an expected 27 (5%) at 13,800 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.72,55.61/11",
-   "hex": "896c16",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRS51</b> (PC21, 940) - holding / circling\n    1.9 nm of an expected 32 (6%) at 14,075 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/24.73,55.61/11",
-   "hex": "896c17",
-   "icon": "\ud83c\udf00",
-   "kind": "SHAPE",
-   "photo": true,
-   "text": "<b>FRSE1</b> (PC21, 941) - holding / circling\n    2.2 nm of an expected 37 (6%) at 14,100 ft over Persian Gulf"
-  },
-  {
-   "fr24": "https://www.flightradar24.com/-26.06,27.73/11",
-   "hex": "00a04f",
-   "icon": "\u2728",
-   "kind": "RARE",
-   "photo": true,
-   "text": "<b>P28S</b> - ZUMJF (ZS-MFM) over S Africa. Seen 1x in 141,737 observations"
-  }
- ],
+ "queue": [],
  "routes": {
   "A05T": null,
   "A7APD": null,
@@ -34614,26 +34493,16 @@
   "ZSJOY": null,
   "ZSSAP": null
  },
- "run": 1488,
+ "run": 1489,
  "seen": {
   "ff:AIC105": 1796011956.796158,
-  "ff:THY21Y": 1795997487.255492,
   "rare:00a04f": 1796013897.942196,
   "rare:06a26c": 1796011956.796158,
   "rare:06a26d": 1796013232.097795,
   "rare:46bc39": 1796011956.796158,
   "rare:46bc54": 1796012281.283357,
-  "rare:4d228c": 1795997151.979327,
   "rare:601103": 1796010904.591307,
   "rare:750031": 1796009935.662286,
-  "rare:7c0ab0": 1795996823.767682,
-  "rare:7c451e": 1795996823.767682,
-  "rare:7c4990": 1795996823.767682,
-  "rare:7c4bfb": 1795996823.767682,
-  "rare:7c5d75": 1795996823.767682,
-  "rare:7c5d89": 1795996823.767682,
-  "rare:7c6691": 1795996823.767682,
-  "rare:7cfa08": 1795996823.767682,
   "rare:840d6e": 1796009935.662286,
   "rare:896024": 1796013232.097795,
   "rare:896576": 1796010269.883659,
@@ -34655,7 +34524,6 @@
   "rare:a999df": 1796009935.662286,
   "rare:ac491d": 1796011308.118714,
   "rare:ae0d1d": 1796009935.662286,
-  "rare:c80782": 1795996823.767682,
   "shape:06a26c:997784": 1796012281.283357,
   "shape:06a26c:997785": 1796013897.942196,
   "shape:06a26d:997785": 1796013897.942196,
@@ -34675,7 +34543,6 @@
   "shape:896c1d:997785": 1796013897.942196,
   "shape:896c1e:997785": 1796013897.942196,
   "shape:896c28:997785": 1796013897.942196,
-  "shape:a98ac9:997776": 1795997151.979327,
   "shape:a98ac9:997783": 1796010269.883659,
   "shape:a98ac9:997784": 1796011956.796158,
   "shape:a98ac9:997785": 1796013897.942196,
@@ -34684,7 +34551,7 @@
  "stats": {
   "diversions": 0,
   "emergencies": 0,
-  "finds": 49
+  "finds": 64
  },
  "type_counts": {
   "A109": 15,
