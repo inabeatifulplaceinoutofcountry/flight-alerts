@@ -84,6 +84,30 @@ PRIORITY_REGIONS = [
     (34.50, 50.00, "Iran"),
     (25.25, 55.30, "Persian Gulf"),
     (24.71, 46.68, "Saudi Arabia"),
+    (54.0, -3.0, "N UK & Ireland"),
+    (51.0, 2.5, "S England, Benelux & N France"),
+    (54.5, 9.0, "Denmark & N Germany"),
+    (49.5, 10.0, "S Germany & Czechia"),
+    (47.0, -1.5, "W France & Biscay"),
+    (47.0, 8.0, "Alps & N Italy"),
+    (48.0, 19.0, "Central Europe E"),
+    (52.5, 20.0, "Poland"),
+    (59.0, 25.0, "Baltic & Finland"),
+    (40.0, -4.0, "Spain"),
+    (38.5, 3.0, "W Med & Balearics"),
+    (41.5, 12.5, "Italy"),
+    (35.5, 14.5, "Malta & Central Med"),
+    (38.5, 23.5, "Greece"),
+    (44.5, 24.0, "Romania & Balkans"),
+    (44.0, 34.0, "N Black Sea & Crimea"),
+    (43.0, 42.0, "Georgia & E Black Sea"),
+    (41.0, 47.5, "Azerbaijan & Caspian"),
+    (35.0, 33.0, "Cyprus & E Med"),
+    (31.0, 30.5, "Egypt"),
+    (55.7, 37.6, "Moscow"),
+    (59.9, 30.3, "St Petersburg"),
+    (46.0, 39.0, "S Russia"),
+    (53.5, 27.5, "Belarus"),
 ]
 
 # Rotating global scan regions - full sweep every ~6 scans.
@@ -470,7 +494,7 @@ def main():
         return 0
 
     st["last_scan"] = ts
-    global_picked = [REGIONS[(run + i) % len(REGIONS)] for i in range(2)]
+    global_picked = list(REGIONS)
     picked = list(PRIORITY_REGIONS) + global_picked
     snapshots = []
     for lat, lon, rname in picked:
