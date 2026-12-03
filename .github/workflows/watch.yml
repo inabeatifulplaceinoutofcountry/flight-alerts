@@ -2,27 +2,27 @@ name: flight-alerts
 
 on:
   schedule:
-    # Restarts the watch loop every 5 hours. The loop itself runs longer than
-    # this, so a new run overlaps and takes over — coverage stays continuous
-    # even though GitHub's scheduler is only best-effort.
+    # Backup only, in case the self-restart chain ever breaks.
     - cron: "0 */5 * * *"
   workflow_dispatch:
 
 concurrency:
   group: flight-alerts
-  cancel-in-progress: true   # incoming run replaces the old loop, no gap
+  cancel-in-progress: true
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 350      # GitHub caps jobs at 6h; stay under it
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
       - name: Watch loop
+        timeout-minutes: 345
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
@@ -38,20 +38,24 @@ jobs:
             fi
           }
 
-          # Announce the loop is alive, so silence is unambiguous.
           python3 alert.py --hello || true
 
-          END=$(( $(date +%s) + 20700 ))   # ~5h45m, overlaps the next schedule
+          END=$(( $(date +%s) + 20000 ))   # ~5h33m
           i=0
           while [ "$(date +%s)" -lt "$END" ]; do
-            # A crash in one tick must never kill the loop.
             python3 alert.py || echo "tick failed, continuing"
             i=$((i + 1))
-            # Persist roughly every 10 minutes rather than every tick, so the
-            # repo history stays readable instead of ~1400 commits a day.
             if [ $((i % 10)) -eq 0 ]; then save_state; fi
             sleep 60
           done
 
           save_state
           echo "loop finished after $i ticks"
+
+      - name: Start the next loop
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 60
+          gh workflow run "${{ github.workflow }}" --repo "${{ github.repository }}" --ref main
