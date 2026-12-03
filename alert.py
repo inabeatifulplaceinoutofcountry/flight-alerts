@@ -47,7 +47,7 @@ TRAINERS = {"C172", "C152", "C162", "C182", "PA28", "PA38", "PA44", "P28A", "P28
             "AA5", "GROB", "T206", "C206", "C208", "RV7", "RV8", "RV10", "EVOP",
             "G115", "TECN", "SLG2", "SLG4", "ULAC", "GLID", "B06", "R44", "R22",
             "H500", "C150", "C120", "P32R", "PA32", "BE76", "C72R", "C77R"}
-ROUTE_BUDGET = 40              # max NEW route lookups per scan (cache makes repeats free)
+ROUTE_BUDGET = 8              # max NEW route lookups per scan (cache makes repeats free)
 ROUTE_CACHE_MAX = 5000         # routes are static, so the cache compounds
 
 # Airline ICAO prefix -> home country, for fifth-freedom detection.
@@ -120,18 +120,32 @@ REGIONS = [
 
 
 # ---------------------------------------------------------------- plumbing
+import time
+
+_last_request = [0.0]
+
+
 def get(path, timeout=25):
     req = urllib.request.Request(BASE + path,
                                  headers={"User-Agent": UA, "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8", "replace"))
-    except urllib.error.HTTPError as e:
-        print(f"GET {path} -> HTTP {e.code} | retry-after={e.headers.get('Retry-After')} | {e.reason}")
-        return None
-    except Exception as e:
-        print(f"GET {path} -> {type(e).__name__}: {e}")
-        return None
+    for attempt in range(3):
+        # at most one request every 1.5 seconds
+        time.sleep(max(0.0, _last_request[0] + 1.5 - time.monotonic()))
+        _last_request[0] = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            retry = e.headers.get("Retry-After")
+            print(f"GET {path} -> HTTP {e.code} | retry-after={retry} | {e.reason}")
+            if e.code == 429 and retry and retry.isdigit() and attempt < 2:
+                time.sleep(min(int(retry) + 1, 30))
+                continue
+            return None
+        except Exception as e:
+            print(f"GET {path} -> {type(e).__name__}: {e}")
+            return None
+    return None
 
 
 def fetch_route(cs):
@@ -162,7 +176,7 @@ def resolve_routes(callsigns, cache, budget):
     todo = todo[:budget]
     if not todo:
         return 0
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=1) as ex:
         for cs, val in zip(todo, ex.map(fetch_route, todo)):
             cache[cs] = val
     return len(todo)
@@ -614,7 +628,7 @@ def main():
         for c in chunks:
             send(c, title="Flight Alerts Digest")
 
-        cands = [q for q in queue if q.get("photo") and q.get("hex")][-25:]
+        cands = [q for q in queue if q.get("photo") and q.get("hex")][-10:]
         scored = []
         for q in cands:
             img, cx = tracks.render(q["hex"], f"/tmp/{q['hex']}.png")
