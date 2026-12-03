@@ -142,7 +142,7 @@ def get(path, timeout=25):
                 time.sleep(min(int(retry) + 1, 30))
                 continue
             return None
-                except Exception as e:
+        except Exception as e:
             print(f"GET {path} -> {type(e).__name__}: {e}")
             if attempt == 0:
                 continue
