@@ -83,6 +83,10 @@ REGIONS = [
     (55.7, 37.6, "Moscow"), (59.9, 30.3, "St Petersburg"),
     (46.0, 39.0, "S Russia"), (33.3, 44.4, "Iraq"),
     (27.0, 52.0, "Persian Gulf"), (31.0, 31.0, "Egypt"),
+    (54.0, 10.0, "N Germany & Denmark"), (45.0, 4.0, "S France & Alps"),
+    (45.0, 22.0, "Romania & Serbia"), (60.0, 12.0, "Scandinavia"),
+    (35.0, 51.0, "Iran"), (24.5, 45.0, "Saudi Arabia"),
+    (37.0, 5.0, "W Mediterranean"),
 ]
 
 
