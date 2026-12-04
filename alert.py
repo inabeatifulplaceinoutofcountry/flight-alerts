@@ -294,10 +294,12 @@ def is_noise(a):
 
 
 def fr24_link(a):
-    if a.get("lat") is not None and a.get("lon") is not None:
-        return f"https://www.flightradar24.com/{a['lat']:.2f},{a['lon']:.2f}/11"
+    cs = (a.get("flight") or "").strip().upper()
+    if cs.isalnum():
+        return f"https://www.flightradar24.com/{cs}"
+    if a.get("hex"):
+        return f"https://globe.adsb.lol/?icao={a['hex'].strip('~')}"
     return "https://www.flightradar24.com/"
-
 
 def label(a):
     return (a.get("flight") or a.get("r") or a.get("hex") or "?").strip()
