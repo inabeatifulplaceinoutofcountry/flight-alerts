@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Flight alerts -> ntfy. Designed to run on GitHub Actions every ~5 minutes.
+Flight alerts -> ntfy. Designed to run on GitHub Actions about once a minute.
 Stdlib only, so the workflow needs no pip install.
 
 Three tiers, so the bot stays worth reading:
@@ -8,7 +8,7 @@ Three tiers, so the bot stays worth reading:
   YELLOW - interesting but not urgent. Accumulates, flushed roughly hourly.
   GREEN  - daily roundup, once every 24h.
 
-Every run first proves the data feed is alive. If it isn't we say so rather than
+Every run counts failed queries. If the feed is failing we say so rather than
 reporting a quiet sky - a silently dead feed is the one failure that makes a
 monitor worthless.
 """
@@ -18,10 +18,10 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import tracks
@@ -35,7 +35,8 @@ UA = "flight-alerts/1.0 (hobby aviation monitor)"
 YELLOW_INTERVAL = 55 * 60      # flush the digest roughly hourly
 GREEN_INTERVAL = 24 * 60 * 60  # daily roundup
 SEEN_TTL = 6 * 60 * 60         # forget an aircraft after 6h
-SCAN_INTERVAL = 5 * 60         # expensive regional scan: only every 5 min
+REGIONS_PER_TICK = 4           # regions queried per run; the list rotates
+REQUEST_GAP = 2.0              # seconds between any two data requests
 STALE_MAX = 15 * 60            # never compare against a position older than this
 DIGEST_IMAGES = 10             # max images per digest flush
 SCAN_RADIUS_NM = 250           # radius per region query in nautical miles
@@ -47,7 +48,7 @@ TRAINERS = {"C172", "C152", "C162", "C182", "PA28", "PA38", "PA44", "P28A", "P28
             "AA5", "GROB", "T206", "C206", "C208", "RV7", "RV8", "RV10", "EVOP",
             "G115", "TECN", "SLG2", "SLG4", "ULAC", "GLID", "B06", "R44", "R22",
             "H500", "C150", "C120", "P32R", "PA32", "BE76", "C72R", "C77R"}
-ROUTE_BUDGET = 8              # max NEW route lookups per scan (cache makes repeats free)
+ROUTE_BUDGET = 3               # max NEW route lookups per run
 ROUTE_CACHE_MAX = 5000         # routes are static, so the cache compounds
 
 # Airline ICAO prefix -> home country, for fifth-freedom detection.
@@ -68,132 +69,132 @@ AIRLINE_CC = {
     "IAW": "IQ", "MEA": "LB", "RBG": "JO", "GFA": "BH", "OMA": "OM", "KUW": "KW",
 }
 
-# 7600 (radio failure) deliberately omitted: in testing every instance was a
-# non-event - a taxiing airliner, a light trainer, a manufacturer's test jet.
-SQUAWKS = {"7700": "GENERAL EMERGENCY", "7500": "HIJACK"}
+SQUAWKS = {"7700": "GENERAL EMERGENCY", "7600": "RADIO FAILURE", "7500": "HIJACK"}
 
-# Priority regions - scanned on EVERY scan cycle (Turkey + Middle East).
-PRIORITY_REGIONS = [
-    (41.01, 28.98, "Marmara & Istanbul"),
-    (41.00, 39.72, "Trabzon & E Black Sea"),
-    (38.42, 27.14, "Aegean & Izmir"),
-    (39.93, 32.86, "Central Anatolia & Ankara"),
-    (36.90, 30.71, "S Coast & Antalya"),
-    (33.85, 35.86, "Levant & E Med"),
-    (33.31, 44.37, "Iraq"),
-    (34.50, 50.00, "Iran"),
-    (25.25, 55.30, "Persian Gulf"),
-    (24.71, 46.68, "Saudi Arabia"),
-    (54.0, -3.0, "N UK & Ireland"),
-    (51.0, 2.5, "S England, Benelux & N France"),
-    (54.5, 9.0, "Denmark & N Germany"),
-    (49.5, 10.0, "S Germany & Czechia"),
-    (47.0, -1.5, "W France & Biscay"),
-    (47.0, 8.0, "Alps & N Italy"),
-    (48.0, 19.0, "Central Europe E"),
-    (52.5, 20.0, "Poland"),
-    (59.0, 25.0, "Baltic & Finland"),
-    (40.0, -4.0, "Spain"),
-    (38.5, 3.0, "W Med & Balearics"),
-    (41.5, 12.5, "Italy"),
-    (35.5, 14.5, "Malta & Central Med"),
-    (38.5, 23.5, "Greece"),
-    (44.5, 24.0, "Romania & Balkans"),
-    (44.0, 34.0, "N Black Sea & Crimea"),
-    (43.0, 42.0, "Georgia & E Black Sea"),
-    (41.0, 47.5, "Azerbaijan & Caspian"),
-    (35.0, 33.0, "Cyprus & E Med"),
-    (31.0, 30.5, "Egypt"),
-    (55.7, 37.6, "Moscow"),
-    (59.9, 30.3, "St Petersburg"),
-    (46.0, 39.0, "S Russia"),
-    (53.5, 27.5, "Belarus"),
-]
-
-# Rotating global scan regions - full sweep every ~6 scans.
+# (lat, lon, name). Add or remove lines freely; more lines = slower full sweep.
 REGIONS = [
-    (51.5, 0.0, "W Europe"), (40.7, -74.0, "US Northeast"), (34.0, -118.2, "US West"),
-    (1.35, 103.8, "SE Asia"), (35.7, 139.7, "Japan"), (-33.9, 151.2, "Australia"),
-    (-23.5, -46.6, "Brazil"), (19.4, -99.1, "Mexico"), (-26.1, 28.2, "S Africa"),
-    (55.7, 37.6, "Russia"), (28.6, 77.2, "India"),
+    (41.0, 29.0, "Marmara & Istanbul"), (38.4, 27.1, "Aegean"),
+    (38.5, 33.0, "Central & S Turkey"), (39.5, 41.0, "E Turkey & Black Sea"),
+    (35.0, 34.0, "Cyprus & Levant"), (42.0, 45.0, "Caucasus"),
+    (44.5, 31.0, "Black Sea"), (39.5, 22.0, "Greece & Balkans"),
+    (42.0, 13.0, "Italy"), (48.5, 17.0, "Central Europe"),
+    (50.5, 4.0, "Benelux & France"), (53.0, -2.0, "UK & Ireland"),
+    (40.0, -4.0, "Spain"), (54.0, 20.0, "Poland & Baltic"),
+    (55.7, 37.6, "Moscow"), (59.9, 30.3, "St Petersburg"),
+    (46.0, 39.0, "S Russia"), (33.3, 44.4, "Iraq"),
+    (27.0, 52.0, "Persian Gulf"), (31.0, 31.0, "Egypt"),
 ]
 
 
 # ---------------------------------------------------------------- plumbing
-import time
-
+# Data sources, tried in order. A source that refuses us is left alone for a while.
+SOURCES = {
+    "adsb.lol": {
+        "point": BASE + "/v2/point/{lat}/{lon}/{r}",
+        "sqk": BASE + "/v2/sqk/{code}"},
+    "airplanes.live": {
+        "point": "https://api.airplanes.live/v2/point/{lat}/{lon}/{r}",
+        "sqk": "https://api.airplanes.live/v2/squawk/{code}"},
+    "adsb.fi": {
+        "point": "https://opendata.adsb.fi/api/v2/lat/{lat}/lon/{lon}/dist/{r}",
+        "sqk": "https://opendata.adsb.fi/api/v2/sqk/{code}"},
+}
+COOLDOWN = {}          # source -> [blocked_until, strikes]; saved in state.json
 _last_request = [0.0]
 
 
-def get(path, timeout=25):
-    req = urllib.request.Request(BASE + path,
-                                 headers={"User-Agent": UA, "Accept": "application/json"})
-    for attempt in range(3):
-        # at most one request every 1.5 seconds
-        time.sleep(max(0.0, _last_request[0] + 1.5 - time.monotonic()))
-        _last_request[0] = time.monotonic()
+def _open(url, timeout):
+    time.sleep(max(0.0, _last_request[0] + REQUEST_GAP - time.monotonic()))
+    _last_request[0] = time.monotonic()
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def blocked(name):
+    return COOLDOWN.get(name, [0, 0])[0] > time.time()
+
+
+def punish(name, retry=None):
+    strikes = COOLDOWN.get(name, [0, 0])[1] + 1
+    wait = min(120 * 2 ** (strikes - 1), 1800)
+    if retry and retry.isdigit():
+        wait = max(wait, int(retry))
+    COOLDOWN[name] = [time.time() + wait, strikes]
+    print(f"{name}: backing off for {wait}s")
+
+
+def get(kind, **kw):
+    """Return the data from the first source that answers, or None if none do."""
+    for name, urls in SOURCES.items():
+        if blocked(name):
+            continue
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8", "replace"))
+            d = _open(urls[kind].format(**kw), 15)
+            ac = d.get("ac", d.get("aircraft"))
+            if not isinstance(ac, list):
+                raise ValueError("unexpected response format")
+            COOLDOWN.pop(name, None)
+            return {"ac": ac, "source": name}
         except urllib.error.HTTPError as e:
-            retry = e.headers.get("Retry-After")
-            print(f"GET {path} -> HTTP {e.code} | retry-after={retry} | {e.reason}")
-            if e.code == 429 and retry and retry.isdigit() and attempt < 2:
-                time.sleep(min(int(retry) + 1, 30))
-                continue
-            return None
+            print(f"GET {name} {kind} {kw} -> HTTP {e.code}")
+            punish(name, e.headers.get("Retry-After"))
         except Exception as e:
-            print(f"GET {path} -> {type(e).__name__}: {e}")
-            if attempt == 0:
-                continue
-            return None
+            print(f"GET {name} {kind} {kw} -> {type(e).__name__}: {e}")
     return None
+
+
+def get_point(lat, lon):
+    return get("point", lat=lat, lon=lon, r=SCAN_RADIUS_NM)
 
 
 def fetch_route(cs):
-    """One network lookup. Routes are static, so results are cached forever."""
-    req = urllib.request.Request(f"{BASE}/api/0/route/{cs}",
-                                 headers={"User-Agent": UA, "Accept": "application/json"})
+    """(answered, route). answered=False means try again later, so don't cache."""
+    if blocked("adsb.lol"):
+        return False, None
     try:
-        with urllib.request.urlopen(req, timeout=8) as r:
-            d = json.loads(r.read().decode("utf-8", "replace"))
-            aps = d.get("_airports") or []
-            if aps:
-                return {"iata": d.get("_airport_codes_iata"),
-                        "airline": (d.get("airline_code") or "")[:3],
-                        "legs": [{"iata": a.get("iata"), "cc": a.get("countryiso2"),
-                                  "lat": a.get("lat"), "lon": a.get("lon")} for a in aps]}
-    except Exception:
-        pass
-    return None
+        d = _open(f"{BASE}/api/0/route/{urllib.parse.quote(cs)}", 8)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return True, None
+        print(f"route {cs} -> HTTP {e.code}")
+        if e.code in (403, 429):
+            punish("adsb.lol", e.headers.get("Retry-After"))
+        return False, None
+    except Exception as e:
+        print(f"route {cs} -> {type(e).__name__}: {e}")
+        return False, None
+    aps = (d or {}).get("_airports") or []
+    if not aps:
+        return True, None
+    return True, {"iata": d.get("_airport_codes_iata"),
+                  "airline": (d.get("airline_code") or "")[:3],
+                  "legs": [{"iata": a.get("iata"), "cc": a.get("countryiso2"),
+                            "lat": a.get("lat"), "lon": a.get("lon")} for a in aps]}
 
 
-def resolve_routes(callsigns, cache, budget):
-    """Resolve many callsigns in parallel, filling `cache` in place."""
-    todo = []
-    for cs in callsigns:
-        cs = (cs or "").strip().upper()
-        if len(cs) >= 4 and cs not in cache and cs not in todo:
-            todo.append(cs)
-    todo = todo[:budget]
-    if not todo:
-        return 0
-    with ThreadPoolExecutor(max_workers=1) as ex:
-        for cs, val in zip(todo, ex.map(fetch_route, todo)):
-            cache[cs] = val
-    return len(todo)
-
-
-def route_for(cs, cache=None):
+def route_for(cs, cache):
     cs = (cs or "").strip().upper()
     if len(cs) < 4:
         return None
-    if cache is not None and cs in cache:
-        return cache[cs]
-    val = fetch_route(cs)
-    if cache is not None:
-        cache[cs] = val
-    return val
+    if cs not in cache:
+        answered, val = fetch_route(cs)
+        if not answered:
+            return None
+        # an empty entry remembers "no route known" without asking again
+        cache[cs] = dict(val or {"legs": []}, t=int(time.time()))
+    return cache[cs] if cache[cs] and cache[cs].get("legs") else None
+
+
+def resolve_routes(callsigns, cache, budget):
+    todo = []
+    for cs in callsigns:
+        if len(cs) >= 4 and cs not in cache and cs not in todo:
+            todo.append(cs)
+    before = len(cache)
+    for cs in todo[:budget]:
+        route_for(cs, cache)
+    return len(cache) - before
 
 
 def nm(lat1, lon1, lat2, lon2):
@@ -380,8 +381,8 @@ def hello():
         return 0
     send("\u2708\ufe0f <b>Flight alerts is live</b>\n\n"
          "Watching for:\n"
-         "\U0001f6a8 emergency squawks (7700 / 7500) - sent instantly\n"
-         "\u26a0\ufe0f possible diversions (Turkey, Middle East & tracked zones) - instant\n"
+         "\U0001f6a8 emergency squawks (7700 / 7600 / 7500) - sent instantly\n"
+         "\u26a0\ufe0f possible diversions (Turkey, Europe, Russia & nearby) - instant\n"
          "\U0001f30d unusual routings, drones, rare types & track shapes - hourly digest\n"
          "\U0001f305 a roundup every 24h\n\n"
          "<i>Polling every 60 seconds. Most of the time you will hear nothing, "
@@ -396,7 +397,7 @@ def test_alert():
         print("no NTFY_TOPIC set")
         return 1
 
-    d = get("/v2/point/41.01/28.98/250") or get("/v2/point/51.5/0.0/250") or {}
+    d = get_point(41.0, 29.0) or get_point(51.5, 0.0) or {}
     ac = [x for x in d.get("ac", [])
           if x.get("hex") and x.get("lat") is not None and not is_noise(x)]
     if not ac:
@@ -445,35 +446,28 @@ def main():
     routes = st.get("routes", {})
     prev = st.get("prev", {})
     bad_streak = st.get("feed_bad_streak", 0)
+    COOLDOWN.clear()
+    COOLDOWN.update(st.get("cooldown", {}))
+    # drop "no route" entries left by the old code, which also cached failures
+    routes = {k: v for k, v in routes.items()
+              if v and (v.get("legs") or ts - v.get("t", 0) < 86400)}
     if not st:
         st["last_yellow"] = st["last_green"] = ts
 
-    # 1. LIVENESS CONTROL ---------------------------------------------------
-    ctrl = get("/v2/point/51.5/0.0/250")
-    n_ctrl = (ctrl or {}).get("total", 0)
-    if not ctrl or n_ctrl < 50:
-        bad_streak += 1
-        st["feed_bad_streak"] = bad_streak
-        print(f"FEED DEGRADED (streak {bad_streak}) - control returned {n_ctrl} (expected 300+)")
-        last_warn = st.get("last_feed_warn", 0)
-        if bad_streak >= 2 and ts - last_warn > 3600:
-            send(f"⚠️ <b>Feed degraded</b>\nControl query returned {n_ctrl} "
-                 f"aircraft over London (expected 300+). Not reporting an all-clear — "
-                 f"the data source is unreliable right now.",
-                 title="Feed Degraded")
-            st["last_feed_warn"] = ts
-        st["last_scan"] = ts
-    else:
-        bad_streak = 0
-        st["feed_bad_streak"] = 0
-
-    # 2. RED TIER - emergencies, sent instantly -----------------------------
+    # 1. RED TIER - emergencies, asked first and sent instantly --------------
+    sqk_failed = 0
     for code, meaning in SQUAWKS.items():
-        d = get(f"/v2/sqk/{code}") or {}
+        d = get("sqk", code=code)
+        if d is None:
+            sqk_failed += 1
+            continue
         for a in d.get("ac", []):
             hexid = a.get("hex")
             key = f"sqk{code}:{hexid}"
             if not hexid or key in seen:
+                continue
+            # radio-failure codes on the ground are almost always noise
+            if code == "7600" and a.get("alt_baro") == "ground":
                 continue
             seen[key] = ts
             stats["emergencies"] += 1
@@ -493,35 +487,41 @@ def main():
                 lines.append(f"Position: {a['lat']:.3f}, {a['lon']:.3f}")
             if a.get("emergency") and a["emergency"] != "none":
                 lines.append(f"Transponder reports: <code>{a['emergency']}</code>")
-            send("\n".join(lines), fr24_link(a), img,
-                 title=f"SQUAWK {code} - {label(a)}", priority="urgent")
+            if not send("\n".join(lines), fr24_link(a), img,
+                        title=f"SQUAWK {code} - {label(a)}", priority="urgent"):
+                # picture upload may be the problem: retry as text, else try next run
+                if not send("\n".join(lines), fr24_link(a),
+                            title=f"SQUAWK {code} - {label(a)}", priority="urgent"):
+                    seen.pop(key, None)
 
-    # 3. YELLOW TIER + DIVERSIONS -----------------------------------------
+    # 2. YELLOW TIER + DIVERSIONS: a few regions per run, rotating ----------
     run = st.get("run", 0) + 1
     st["run"] = run
-    fetched = 0
-    do_scan = ts - st.get("last_scan", 0) > SCAN_INTERVAL
-    if not do_scan:
-        st.update({"seen": seen, "queue": queue[-400:], "type_counts": counts,
-                   "routes": routes, "prev": prev, "stats": stats,
-                   "feed_bad_streak": bad_streak, "last_run": now.isoformat()})
-        save_state(st)
-        print(f"[{now:%H:%M:%S}] fast tick | feed OK ({n_ctrl}) | queued={len(queue)}")
-        return 0
+    cursor = st.get("cursor", 0) % len(REGIONS)
+    snapshots, region_failed = [], 0
+    for i in range(REGIONS_PER_TICK):
+        lat, lon, rname = REGIONS[(cursor + i) % len(REGIONS)]
+        d = get_point(lat, lon)
+        if d is None:
+            region_failed += 1
+        else:
+            snapshots.append((rname, d["ac"]))
+    st["cursor"] = (cursor + REGIONS_PER_TICK) % len(REGIONS)
+    seen_now = sum(len(acs) for _, acs in snapshots)
 
-    st["last_scan"] = ts
-    global_picked = list(REGIONS)
-    picked = list(PRIORITY_REGIONS) + global_picked
-    snapshots = []
-    for lat, lon, rname in picked:
-        d = get(f"/v2/point/{lat}/{lon}/{SCAN_RADIUS_NM}") or {}
-        snapshots.append((rname, d.get("ac", [])))
+    # honest health report: a failed query is never counted as a quiet sky
+    healthy = sqk_failed == 0 and seen_now > 0
+    bad_streak = 0 if healthy else bad_streak + 1
+    if bad_streak >= 5 and ts - st.get("last_feed_warn", 0) > 3600:
+        send(f"⚠️ <b>Feed degraded</b>\n{bad_streak} runs in a row with problems. "
+             f"Last run: {sqk_failed}/{len(SQUAWKS)} emergency queries and "
+             f"{region_failed}/{REGIONS_PER_TICK} region queries failed. "
+             "Alerts may be missed.", title="Feed Degraded")
+        st["last_feed_warn"] = ts
 
     cands = [(a.get("flight") or "").strip().upper()
-             for _, acs in snapshots for a in acs
-             if len((a.get("flight") or "").strip()) >= 4]
-    fetched = resolve_routes([c for c in cands if c not in routes],
-                             routes, ROUTE_BUDGET)
+             for _, acs in snapshots for a in acs if not is_noise(a)]
+    fetched = resolve_routes(cands, routes, ROUTE_BUDGET)
 
     for rname, acs in snapshots:
         for a in acs:
@@ -599,7 +599,9 @@ def main():
                                             f"{expected:.0f} ({ratio:.0%}) at "
                                             f"{alt:,} ft over {rname}",
                                     "fr24": fr24_link(a)})
-                prev[hexid] = [a["lat"], a["lon"], ts]
+                # keep the older point if regions overlap, so the gap stays useful
+                if not p or ts - p[2] >= 120:
+                    prev[hexid] = [a["lat"], a["lon"], ts]
 
             cs = (a.get("flight") or "").strip().upper()
             if cs and f"ff:{cs}" not in seen and cs in routes:
@@ -627,7 +629,7 @@ def main():
             chunk += line
         if chunk.strip():
             chunks.append(chunk)
-        for c in chunks:
+        for c in chunks[:3]:
             send(c, title="Flight Alerts Digest")
 
         cands = [q for q in queue if q.get("photo") and q.get("hex")][-10:]
@@ -663,16 +665,18 @@ def main():
     if len(counts) > 800:
         counts = dict(sorted(counts.items(), key=lambda kv: -kv[1])[:600])
     if len(routes) > ROUTE_CACHE_MAX:
-        routes = dict(list(routes.items())[-ROUTE_CACHE_MAX:])
+        routes = dict(sorted(routes.items(), key=lambda kv: kv[1].get("t", 0))[-ROUTE_CACHE_MAX:])
     if len(prev) > 8000:
-        prev = dict(list(prev.items())[-5000:])
+        prev = dict(sorted(prev.items(), key=lambda kv: kv[1][2])[-5000:])
     st.update({"seen": seen, "queue": queue[-400:], "type_counts": counts,
                "routes": routes, "prev": prev, "stats": stats,
-               "feed_bad_streak": bad_streak, "last_run": now.isoformat()})
+               "feed_bad_streak": bad_streak, "last_run": now.isoformat(),
+               "cooldown": COOLDOWN})
     save_state(st)
-    print(f"[{now:%Y-%m-%d %H:%M UTC}] run #{run} | feed OK ({n_ctrl}) | "
-          f"queued={len(queue)} | routes cached={len(routes)} (+{fetched}) | "
-          f"types={len(counts)}")
+    print(f"[{now:%Y-%m-%d %H:%M UTC}] run #{run} | {'OK' if healthy else 'PROBLEM'} | "
+          f"emergency queries {len(SQUAWKS) - sqk_failed}/{len(SQUAWKS)} | "
+          f"regions {len(snapshots)}/{REGIONS_PER_TICK} ({seen_now} aircraft) | "
+          f"queued={len(queue)} | new routes={fetched}")
     return 0
 
 
